@@ -627,7 +627,7 @@ function drawObjs(v) {
     .sort((a, b) => ((b.m2 > 0 && b.aktivs !== 0) - (a.m2 > 0 && a.aktivs !== 0)) || a.adrese.localeCompare(b.adrese, 'lv'));
   const on = D.objects.filter(o => o.m2 > 0 && o.aktivs !== 0);
   v.innerHTML = `<div class="card mint" style="margin:0 0 12px"><b style="font-size:15px;font-weight:800">${on.length} objekti pļaušanā · ${m2f(on.reduce((s, o) => s + (+o.m2 || 0), 0))} m²</b>
-      <p style="margin:4px 0 0;font-size:13px;font-weight:700;color:var(--ink2)">${can('vaditajs') ? 'Grafikā nonāk objekti ar m² > 0. Ievadiet platību un intervālu — datumus grafiks izliks pats.' : 'Uzspiediet objektu — redzēsiet bildes pēc pļaušanas un vēsturi.'}</p></div>
+      <p style="margin:4px 0 0;font-size:13px;font-weight:700;color:var(--ink2)">${can('vaditajs') ? 'Grafikā nonāk objekti, kuriem Mājas lietā ievadīta pļaujamā platība un reizes. Datumus grafiks izliks pats. <a href="https://vaitkevix.cloud/sh/#ml" target="_top" style="color:inherit">Atvērt Mājas lietu</a>' : 'Uzspiediet objektu — redzēsiet bildes pēc pļaušanas un vēsturi.'}</p></div>
     <div class="search"><input id="oq" placeholder="Meklēt adresi…" value="${esc(S.q)}" aria-label="Meklēt adresi"><div class="seg">${['', ...(D.groups || []).map(x => x.name)].map(n => `<button type="button" data-g="${esc(n)}" class="${S.grp === n ? 'on' : ''}">${n ? esc(n.replace('Valsts nekustamie īpašumi', 'VNĪ')) : 'Visi'}</button>`).join('')}</div>
       ${g && can('vaditajs') ? `<button class="pill dk" id="gAll">Iestatīt visai grupai</button>` : ''}</div>
     <div class="list">${L.slice(0, 300).map(o => { const act = o.m2 > 0 && o.aktivs !== 0;
@@ -703,25 +703,25 @@ async function drawMap(v) {
 
 function editObj(o) {
   const s = sheet(`<div class="hd"><h3>${esc(o.adrese)}</h3>${X}</div>
-    <div class="row2"><div class="f"><label for="eM2">Pļaujamā platība, m²</label><input id="eM2" type="number" min="0" step="10" inputmode="numeric" value="${o.m2 || ''}" placeholder="Piem. 1200"></div>
-      <div class="f"><label for="eInt">Ik cik dienām</label><input id="eInt" type="number" min="1" max="90" inputmode="numeric" value="${o.intervals || S.D.cfg.interval}"></div></div>
+    <div class="row2"><div class="f"><label for="eM2">Pļaujamā platība, m²</label><input id="eM2" type="number" readonly aria-readonly="true" tabindex="-1" style="opacity:.7" value="${o.m2 || ''}" placeholder="—"></div>
+      <div class="f"><label for="eInt">Ik cik dienām</label><input id="eInt" type="number" readonly aria-readonly="true" tabindex="-1" style="opacity:.7" value="${o.intervals || S.D.cfg.interval}"></div></div>
+    <div class="card f" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:700;color:var(--ink2)"><span style="flex:1 1 200px">Platību un reizes labo Mājas lietā (Objekts → Pakalpojumi).</span><a class="pill dk" href="https://vaitkevix.cloud/sh/#ml" target="_top" rel="noopener">Labot Mājas lietā</a></div>
     <div class="f"><label for="eBr">Brigāde (nav obligāta)</label><input id="eBr" value="${esc(o.brigade || '')}" placeholder="Piem. 1. brigāde"></div>
     <div class="f"><label for="eNote">Piezīme izpildītājam</label><input id="eNote" value="${esc(o.piezime || '')}" placeholder="Piem. nepļaut puķu dobi pie ieejas"></div>
     <div class="checks f"><label><input type="checkbox" id="eAct" ${o.aktivs === 0 ? '' : 'checked'}> Pļaut šo objektu</label></div>
     <div class="acts" style="grid-template-columns:1fr"><button class="btn-dk" id="eSave">Saglabāt</button></div>`);
   s.querySelector('#eSave').onclick = async (e) => { e.target.disabled = true;
-    try { const r = await api('saveObj', { adrese: o.adrese, m2: +$('eM2').value || 0, intervals: +$('eInt').value || 10, brigade: $('eBr').value.trim(), piezime: $('eNote').value.trim(), aktivs: $('eAct').checked });
+    try { const r = await api('saveObj', { adrese: o.adrese, m2: o.m2 || 0, intervals: o.intervals || S.D.cfg.interval, brigade: $('eBr').value.trim(), piezime: $('eNote').value.trim(), aktivs: $('eAct').checked });
       closeSheet(); toast('Saglabāts' + (r.added ? ' · ieplānots ' + r.added : '')); await load(); } catch (err) { toast(err.message, 'err'); e.target.disabled = false; } };
 }
 function editGroup(g) {
   const objs = S.D.objects.filter(o => g.adreses.indexOf(o.adrese) !== -1);
-  const s = sheet(`<div class="hd"><h3>Grupa: ${esc(g.name)}</h3>${X}</div><p style="font-weight:700;color:var(--ink2);margin:0 0 12px">${objs.length} objekti. Intervāls attieksies uz visiem; m² paliek katram savs (objekti bez m² grafikā nenonāk).</p>
-    <div class="f"><label for="gInt">Ik cik dienām</label><input id="gInt" type="number" min="1" max="90" value="${S.D.cfg.interval}"></div>
+  const s = sheet(`<div class="hd"><h3>Grupa: ${esc(g.name)}</h3>${X}</div><p style="font-weight:700;color:var(--ink2);margin:0 0 12px">${objs.length} objekti. Platību un reizes katram objektam labo Mājas lietā.</p>
     <div class="checks f"><label><input type="checkbox" id="gAct" checked> Pļaut visus grupas objektus</label></div>
     <div class="acts" style="grid-template-columns:1fr"><button class="btn-dk" id="gSave">Saglabāt visiem</button></div>`);
   s.querySelector('#gSave').onclick = async (e) => { e.target.disabled = true;
-    try { const it = +$('gInt').value || 10, act = $('gAct').checked;
-      const r = await api('saveObj', { objs: objs.map(o => ({ adrese: o.adrese, m2: o.m2 || 0, intervals: it, brigade: o.brigade || '', piezime: o.piezime || '', aktivs: act })) });
+    try { const act = $('gAct').checked;
+      const r = await api('saveObj', { objs: objs.map(o => ({ adrese: o.adrese, m2: o.m2 || 0, intervals: o.intervals || S.D.cfg.interval, brigade: o.brigade || '', piezime: o.piezime || '', aktivs: act })) });
       closeSheet(); toast('Saglabāts ' + objs.length + (r.added ? ' · ieplānoti ' + r.added : '')); await load(); } catch (err) { toast(err.message, 'err'); e.target.disabled = false; } };
 }
 
