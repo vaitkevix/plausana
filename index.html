@@ -256,7 +256,8 @@ html[data-theme=dark] .nv .ncd i{background:#3a4641}html[data-theme=dark] .nv .n
   <p class="copy">© VAITKEVIX</p>
 </main>
 
-<script src="https://vaitkevix.cloud/sh/ui/sh-i18n.js?v=1"></script>
+<script>try{localStorage.setItem('sh_lang','lv')}catch(e){}/* tikai latviešu (2026-12-08) */</script>
+<script src="https://vaitkevix.cloud/sh/ui/sh-i18n.js?v=2"></script>
 <script>
 'use strict';
 const API = 'https://vaitkevix.cloud/sh/api/pl', IMG = 'https://vaitkevix.cloud/sh/api/img?sz=w400&id=';
@@ -1086,7 +1087,6 @@ function moreMenu() {
   const it = (id, l, sm) => `<button type="button" id="${id}">${esc(l)}${sm ? `<small>${esc(sm)}</small>` : ''}</button>`;
   const s = sheet(`<div class="hd"><h3>${esc(D.me.name)}</h3>${X}</div><div class="nmenu">
     <p class="cap">${esc(roleLbl())}</p>
-    <div class="lgs">${['lv', 'ru', 'en'].map(k => `<button type="button" data-lg="${k}" class="${lg === k ? 'on' : ''}">${k.toUpperCase()}</button>`).join('')}</div>
     ${!D.me.company && CL.length ? it('mCrew', L3('Brigāde', 'Бригада', 'Crew'), c || L3('Visas', 'Все', 'All')) : ''}
     ${can('izpilditajs') && S.day === D.today ? it('mPpl', L3('Cilvēki šodien', 'Люди сегодня', 'People today'), (dayRec(D.today, c) || {}).cilveki ? String(dayRec(D.today, c).cilveki) : '') : ''}
     ${can('vaditajs') ? it('mReq', L3('+ Pieteikums ārpus grafika', '+ Заявка вне графика', '+ Request outside the schedule')) + it('mReplan', L3('Pārplānot', 'Перепланировать', 'Re-plan')) + it('mCsv', L3('Atskaite · CSV', 'Отчёт · CSV', 'Report · CSV'), S.ym) + it('mLog', L3('Pārcelts automātiski', 'Перенесено автоматически', 'Moved automatically')) : ''}
